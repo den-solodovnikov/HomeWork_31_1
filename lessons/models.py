@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.core.validators import FileExtensionValidator
 from django.db import models
+from django.utils import timezone
 
 
 class Course(models.Model):
@@ -21,6 +22,10 @@ class Course(models.Model):
         help_text="Укажите владельца курса",
     )
     price = models.PositiveIntegerField(default=1100000, verbose_name="Цена курса")
+    updated_at = models.DateTimeField(
+        default=timezone.now,
+        verbose_name='Дата последнего обновления'
+    )
 
     def __str__(self):
         return f"{self.title}"

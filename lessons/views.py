@@ -1,3 +1,6 @@
+from datetime import timedelta
+
+from django.utils import timezone
 from rest_framework.permissions import IsAuthenticated, AllowAny
 from rest_framework.viewsets import ModelViewSet
 from rest_framework.generics import (
@@ -11,6 +14,7 @@ from lessons.models import Course, Lesson
 from lessons.paginators import CoursePagination, LessonPagination
 from lessons.serializers import CourseSerializer, LessonSerializer
 from user.permissions import IsModerator, IsOwnerOrReadOnly
+from .tasks import send_course_update_email
 
 
 class CourseViewSet(ModelViewSet):
@@ -39,6 +43,11 @@ class CourseViewSet(ModelViewSet):
         course = serializer.save()
         course.owner = self.request.user
         course.save()
+
+    def perform_update(self, serializer):
+        updated_course = serializer.save()
+        # Запускаем асинхронную задачу после сохранения изменений
+        send_course_update_email.delay(updated_course.id)
 
 
 class LessonCreateAPIView(CreateAPIView):
